@@ -7,7 +7,7 @@ Sistema de gestão para escola, feito para acabar com a papelada.
 | Perfil | O que faz |
 |---|---|
 | **Aluno** | Vê as suas notas, faltas e propinas. Faz denúncias anónimas. |
-| **Professor** | Faz a chamada, publica provas de trimestre (matéria para os alunos), corrige com IA e lança notas. |
+| **Professor** | Faz a chamada, regista as aulas no **livro de ponto**, dá notas de **avaliação contínua**, publica provas de trimestre (matéria para os alunos), corrige com IA e lança notas. |
 | **Tesouraria** | Matricula alunos, cria turmas, gera cobranças e marca pagamentos. |
 | **Diretor** | Painel com gráficos, avisos por classe, sanções por turma, denúncias anónimas, castigos e professores. |
 
@@ -24,7 +24,7 @@ Sistema de gestão para escola, feito para acabar com a papelada.
 
 1. Cria um projeto em **supabase.com**.
 2. **SQL Editor** > **New query**, cola todo o `supabase/schema.sql` e clica **Run**.
-3. Faz o mesmo com o `supabase/schema_parte2.sql` (provas, mensagens e sanções). Corre sempre o `schema.sql` primeiro.
+3. Faz o mesmo com o `supabase/schema_parte2.sql` (provas, avisos e sanções) e depois com o `supabase/schema_parte3.sql` (salas, avaliação contínua e livro de ponto). Corre sempre o `schema.sql` primeiro.
 
 ### 2. Ligar o site
 
@@ -86,6 +86,12 @@ where u.email = 'aluno@escola.com' and a.nome = 'Maria Silva';
 - As mensagens são separadas por **classe** (10ª, 11ª, 12ª, 13ª) ou para toda a escola. Os alunos só leem, não há conversa.
 - Sanção a uma turma: o diretor escolhe a classe e a turma e escreve a sanção. Aparece como mensagem para todos, mas com o nome da turma no título.
 
+## Listas, salas e livro de ponto
+
+- Cada turma tem uma **sala**. A lista de alunos de cada turma é sempre ordenada **de A a Z**, com número (1, 2, 3...). Quando entra um aluno novo, a lista reorganiza-se sozinha.
+- O **livro de ponto**: o professor regista cada aula (turma, disciplina, hora e sumário). A data e o nome ficam automáticos. O diretor vê no painel as aulas registadas hoje.
+- **Avaliação contínua**: o professor lança a nota escolhendo o tipo "Avaliação contínua" ou "Prova".
+
 ## Estrutura
 
 ```
@@ -96,5 +102,6 @@ escola-digital/
 └── supabase/
     ├── schema.sql
     ├── schema_parte2.sql
+    ├── schema_parte3.sql
     └── functions/corrigir/index.ts
 ```

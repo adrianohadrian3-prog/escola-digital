@@ -29,6 +29,16 @@ label{display:block;margin:12px 0 4px;font-weight:600;font-size:.9rem;color:var(
 input,select,textarea{width:100%;padding:12px;border:1.5px solid var(--linha);border-radius:12px;font:inherit;background:var(--card);color:var(--tinta)}
 textarea{min-height:110px}
 .pq{border-top:1px solid var(--linha);margin-top:10px} .pq textarea{min-height:70px}
+#imp{display:none}
+@media print{
+  body{background:#fff;color:#000;padding:0}
+  body>*:not(#imp){display:none!important}
+  #imp{display:block;font:14px/1.5 sans-serif;color:#000;padding:10px}
+  #imp h1{font-size:20px;margin:0 0 4px} #imp h2{font-size:15px;margin:14px 0 6px}
+  #imp table{width:100%;border-collapse:collapse}
+  #imp td,#imp th{border:1px solid #000;padding:6px;text-align:left}
+  #imp .rodape{margin-top:20px;font-size:12px}
+}
 .acao{width:100%;margin-top:16px;padding:14px;border:0;border-radius:12px;background:var(--btn);color:#fff;font:inherit;font-weight:800}
 .acao:disabled{opacity:.4}
 .sec{padding:8px 12px;border:1.5px solid var(--linha);border-radius:10px;background:transparent;color:var(--tinta);font:inherit;font-size:.85rem;font-weight:600}
@@ -84,6 +94,7 @@ nav button.on{color:var(--cor);border-top-color:var(--ambar);font-weight:800}
     <!-- ALUNO -->
     <section class="vista" id="v-resumo" hidden>
       <div id="al-stats"></div>
+      <button class="sec" id="btn-imp-boletim" style="margin:0 0 14px">Imprimir ou guardar o boletim em PDF</button>
       <div class="card"><h2>Propinas</h2><div id="al-pag"></div></div>
       <div class="card"><h2>Notas</h2><div id="al-notas"></div></div>
       <div class="card"><h2>Faltas</h2><div id="al-faltas"></div></div>
@@ -115,6 +126,8 @@ nav button.on{color:var(--cor);border-top-color:var(--ambar);font-weight:800}
         <label for="n-turma">Turma</label><select id="n-turma" class="sel-turma"></select>
         <label for="n-aluno">Aluno</label><select id="n-aluno"></select>
         <label for="n-disc">Disciplina</label><input id="n-disc">
+        <label for="n-tipo">Tipo de nota</label>
+        <select id="n-tipo"><option value="avaliacao_continua">Avaliação contínua</option><option value="prova">Prova</option></select>
         <label for="n-per">Período</label>
         <select id="n-per"><option>1º trimestre</option><option>2º trimestre</option><option>3º trimestre</option></select>
         <label for="n-valor">Nota (0 a 20)</label><input id="n-valor" type="number" min="0" max="20" step="0.5">
@@ -134,9 +147,16 @@ nav button.on{color:var(--cor);border-top-color:var(--ambar);font-weight:800}
         <button class="acao" id="btn-matricular">Matricular</button>
       </div>
       <div class="card">
+        <h2>Lista da turma (A a Z)</h2>
+        <label for="lt-turma">Turma</label><select id="lt-turma" class="sel-turma"></select>
+        <div id="lt-lista"></div>
+        <button class="sec" id="btn-imp-lista" style="margin-top:12px">Imprimir ou guardar em PDF</button>
+      </div>
+      <div class="card">
         <h2>Criar turma</h2>
         <label for="t-classe">Classe</label><select id="t-classe" class="sel-classe"></select>
         <label for="t-nome">Número ou letra da turma</label><input id="t-nome" placeholder="Exemplo: A ou 1">
+        <label for="t-sala">Sala</label><input id="t-sala" placeholder="Exemplo: Sala 12">
         <button class="acao" id="btn-turma">Criar turma</button>
       </div>
     </section>
@@ -172,6 +192,20 @@ nav button.on{color:var(--cor);border-top-color:var(--ambar);font-weight:800}
     <!-- ALUNO: provas e mensagens (só leitura) -->
     <section class="vista" id="v-provasaluno" hidden><div id="al-provas"></div></section>
     <section class="vista" id="v-mensagens" hidden><div id="ms-lista"></div></section>
+
+    <!-- PROFESSOR: livro de ponto -->
+    <section class="vista" id="v-livro" hidden>
+      <div class="card">
+        <h2>Registar aula no livro de ponto</h2>
+        <small>A data é a de hoje e o teu nome fica registado automaticamente.</small>
+        <label for="lv-turma">Turma</label><select id="lv-turma" class="sel-turma"></select>
+        <label for="lv-disc">Disciplina</label><input id="lv-disc">
+        <label for="lv-hora">Hora da aula</label><input id="lv-hora" placeholder="Exemplo: 08:00 às 08:45">
+        <label for="lv-sumario">Sumário (o que deste na aula)</label><textarea id="lv-sumario"></textarea>
+        <button class="acao" id="btn-livro">Registar aula</button>
+      </div>
+      <div class="card"><h2>Aulas que registei</h2><div id="lv-lista"></div></div>
+    </section>
 
     <!-- PROFESSOR: provas de trimestre -->
     <section class="vista" id="v-provas" hidden>
@@ -229,10 +263,10 @@ const kz = n => Number(n || 0).toLocaleString("pt-PT") + " Kz";
 const vazio = t => `<div class="vazio">${t}</div>`;
 const ROTULO = { aluno:"Aluno", professor:"Professor", tesouraria:"Tesouraria", diretor:"Direção" };
 const MENUS = {
-  aluno: [["resumo","Resumo"],["provasaluno","Provas"],["mensagens","Mensagens"],["denunciar","Denunciar"]],
-  professor: [["chamada","Chamada"],["provas","Provas"],["lancar","Notas"]],
+  aluno: [["resumo","Resumo"],["provasaluno","Provas"],["mensagens","Avisos"],["denunciar","Denunciar"]],
+  professor: [["chamada","Chamada"],["livro","Livro"],["provas","Provas"],["lancar","Notas"]],
   tesouraria: [["matricula","Matrícula"],["pagamentos","Pagamentos"]],
-  diretor: [["painel","Painel"],["comunicar","Mensagens"],["denuncias","Denúncias"],["equipa","Professores"]]
+  diretor: [["painel","Painel"],["comunicar","Avisos"],["denuncias","Denúncias"],["equipa","Professores"]]
 };
 let eu = null;
 
@@ -269,7 +303,7 @@ async function abrir(){
 const LOAD = { resumo:resumoAluno, denunciar:listarProfs, chamada:carregarChamada, pagamentos:carregarPagamentos,
                painel, denuncias:verDenuncias, equipa:verEquipa,
                provasaluno:provasAluno, mensagens:() => verMensagens("ms-lista"),
-               provas:listarProvas, comunicar:() => { turmasDaClasse(); verMensagens("cm-lista"); } };
+               provas:listarProvas, livro:verLivro, matricula:listaTurma, comunicar:() => { turmasDaClasse(); verMensagens("cm-lista"); } };
 function ir(v){
   document.querySelectorAll(".vista").forEach(s => s.hidden = s.id !== "v-" + v);
   document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
@@ -280,16 +314,46 @@ $("nav").onclick = e => { if (e.target.dataset.v) ir(e.target.dataset.v); };
 // ---------- Turmas ----------
 async function carregarTurmas(){
   if (eu.papel === "aluno") return;
-  const data = await q(db.from("turmas").select("id,nome,classe").order("nome")); TURMAS = data;
-  const op = data.length ? data.map(t => `<option value="${t.id}">${esc(t.nome)}</option>`).join("") : `<option value="">Sem turmas</option>`;
+  const data = await q(db.from("turmas").select("id,nome,classe,sala").order("nome")); TURMAS = data;
+  const op = data.length ? data.map(t => `<option value="${t.id}">${esc(t.nome)}${t.sala ? " (" + esc(t.sala) + ")" : ""}</option>`).join("") : `<option value="">Sem turmas</option>`;
   document.querySelectorAll(".sel-turma").forEach(s => s.innerHTML = op);
 }
 async function criarTurma(){
   const numero = $("t-nome").value.trim(), classe = Number($("t-classe").value);
   if (!numero) return aviso("Escreve o número ou a letra da turma.", true);
   const nome = `${classe}ª ${numero}`;
-  await q(db.from("turmas").insert({ nome, classe, numero }));
-  $("t-nome").value = ""; aviso("Turma criada: " + nome); carregarTurmas();
+  await q(db.from("turmas").insert({ nome, classe, numero, sala: $("t-sala").value.trim() || null }));
+  $("t-nome").value = ""; $("t-sala").value = ""; aviso("Turma criada: " + nome); carregarTurmas();
+}
+
+// ---------- Lista A a Z ----------
+function ordenar(l){ return [...l].sort((a, b) => a.nome.localeCompare(b.nome, "pt", { sensitivity: "base" })); }
+async function listaTurma(){
+  const t = $("lt-turma").value; if (!t) return $("lt-lista").innerHTML = "";
+  const d = ordenar(await q(db.from("alunos").select("id,nome").eq("turma_id", t)));
+  $("lt-lista").innerHTML = d.length ? d.map((a, i) => `<div class="linha"><span><b>${i + 1}.</b> ${esc(a.nome)}</span></div>`).join("") : vazio("Esta turma ainda não tem alunos.");
+}
+
+// ---------- Documentos para imprimir / guardar em PDF ----------
+let BOLETIM = null;
+function imprimir(titulo, corpo){
+  let d = $("imp"); if (!d){ d = document.createElement("div"); d.id = "imp"; document.body.appendChild(d); }
+  d.innerHTML = `<h1>${esc(titulo)}</h1>${corpo}<p class="rodape">Escola Digital · ${esc(hoje())}</p>`;
+  window.print();
+}
+async function imprimirLista(){
+  const t = $("lt-turma").value; if (!t) return aviso("Escolhe uma turma.", true);
+  const nome = $("lt-turma").selectedOptions[0].textContent;
+  const d = ordenar(await q(db.from("alunos").select("id,nome").eq("turma_id", t)));
+  if (!d.length) return aviso("Esta turma ainda não tem alunos.", true);
+  imprimir("Lista da turma " + nome, `<table><tr><th>Nº</th><th>Nome</th></tr>${d.map((a, i) => `<tr><td>${i + 1}</td><td>${esc(a.nome)}</td></tr>`).join("")}</table>`);
+}
+function imprimirBoletim(){
+  if (!BOLETIM) return aviso("Ainda não há dados para o boletim.", true);
+  const linhas = BOLETIM.notas.map(x => `<tr><td>${esc(x.disciplina)}</td><td>${esc(x.periodo)}</td><td>${x.tipo === "avaliacao_continua" ? "Avaliação contínua" : "Prova"}</td><td>${x.valor}</td></tr>`).join("");
+  imprimir("Boletim de notas: " + eu.nome,
+    `<table><tr><th>Disciplina</th><th>Período</th><th>Tipo</th><th>Nota</th></tr>${linhas}</table>
+     <h2>Resumo</h2><p>Média: ${BOLETIM.media}<br>Faltas: ${BOLETIM.faltas}</p>`);
 }
 
 // ---------- Aluno ----------
@@ -299,15 +363,16 @@ async function resumoAluno(){
   const [f, p, n] = await Promise.all([
     q(db.from("faltas").select("data").eq("aluno_id", id).eq("presente", false).order("data", { ascending: false })),
     q(db.from("pagamentos").select("mes,valor,pago").eq("aluno_id", id).order("mes", { ascending: false })),
-    q(db.from("notas").select("disciplina,periodo,valor").eq("aluno_id", id).order("periodo"))]);
+    q(db.from("notas").select("disciplina,periodo,tipo,valor").eq("aluno_id", id).order("periodo"))]);
   const media = n.length ? (n.reduce((s, x) => s + Number(x.valor), 0) / n.length).toFixed(1) : "–";
   const divida = p.filter(x => !x.pago).reduce((s, x) => s + Number(x.valor), 0);
+  BOLETIM = { notas: n, faltas: f.length, media };
   $("al-stats").innerHTML = `<div class="stats">
     <div class="stat"><b>${media}</b><span>Média das notas</span></div>
     <div class="stat"><b>${f.length}</b><span>Faltas</span></div>
     <div class="stat" style="grid-column:1/3"><b style="color:${divida ? "var(--mal)" : "var(--ok)"}">${divida ? kz(divida) : "Tudo pago"}</b><span>Propinas em dívida</span></div></div>`;
   $("al-pag").innerHTML = p.length ? p.map(x => `<div class="linha"><span>${esc(x.mes)}<br><small>${kz(x.valor)}</small></span><span class="tag ${x.pago ? "" : "r"}">${x.pago ? "Pago" : "Por pagar"}</span></div>`).join("") : vazio("Sem propinas registadas.");
-  $("al-notas").innerHTML = n.length ? n.map(x => `<div class="linha"><span>${esc(x.disciplina)}<br><small>${esc(x.periodo)}</small></span><b>${x.valor}</b></div>`).join("") : vazio("Ainda sem notas.");
+  $("al-notas").innerHTML = n.length ? n.map(x => `<div class="linha"><span>${esc(x.disciplina)}<br><small>${esc(x.periodo)} · ${x.tipo === "avaliacao_continua" ? "Avaliação contínua" : "Prova"}</small></span><b>${x.valor}</b></div>`).join("") : vazio("Ainda sem notas.");
   $("al-faltas").innerHTML = f.length ? f.map(x => `<div class="linha"><span>${esc(x.data)}</span><span class="tag r">Faltou</span></div>`).join("") : vazio("Sem faltas. Muito bem!");
 }
 async function listarProfs(){
@@ -326,14 +391,14 @@ let alunosCh = [], estado = {};
 async function carregarChamada(){
   const turma = $("ch-turma").value; $("btn-chamada").hidden = true;
   if (!turma) return $("ch-lista").innerHTML = "";
-  alunosCh = await q(db.from("alunos").select("id,nome").eq("turma_id", turma).order("nome")); estado = {};
+  alunosCh = ordenar(await q(db.from("alunos").select("id,nome").eq("turma_id", turma))); estado = {};
   if (!alunosCh.length) return $("ch-lista").innerHTML = vazio("Esta turma ainda não tem alunos.");
   const fs = await q(db.from("faltas").select("aluno_id,presente").eq("data", hoje()).in("aluno_id", alunosCh.map(a => a.id)));
   alunosCh.forEach(a => estado[a.id] = true); fs.forEach(f => estado[f.aluno_id] = f.presente);
   desenharChamada(); $("btn-chamada").hidden = false;
 }
 function desenharChamada(){
-  $("ch-lista").innerHTML = alunosCh.map(a => `<div class="linha"><span>${esc(a.nome)}</span>
+  $("ch-lista").innerHTML = alunosCh.map((a, i) => `<div class="linha"><span><b>${i + 1}.</b> ${esc(a.nome)}</span>
     <button class="pres ${estado[a.id] ? "" : "f"}" data-id="${a.id}">${estado[a.id] ? "Presente" : "Faltou"}</button></div>`).join("");
 }
 $("ch-lista").onclick = e => { const id = e.target.dataset.id; if (id){ estado[id] = !estado[id]; desenharChamada(); } };
@@ -344,13 +409,13 @@ async function guardarChamada(){
 }
 async function alunosDaTurmaNota(){
   const t = $("n-turma").value; if (!t) return;
-  const d = await q(db.from("alunos").select("id,nome").eq("turma_id", t).order("nome"));
-  $("n-aluno").innerHTML = d.map(a => `<option value="${a.id}">${esc(a.nome)}</option>`).join("");
+  const d = ordenar(await q(db.from("alunos").select("id,nome").eq("turma_id", t)));
+  $("n-aluno").innerHTML = d.map((a, i) => `<option value="${a.id}">${i + 1}. ${esc(a.nome)}</option>`).join("");
 }
 async function guardarNota(){
   const valor = Number($("n-valor").value), disc = $("n-disc").value.trim();
   if (!$("n-aluno").value || !disc || $("n-valor").value === "") return aviso("Escolhe o aluno, a disciplina e a nota.", true);
-  await q(db.from("notas").insert({ aluno_id: $("n-aluno").value, disciplina: disc, periodo: $("n-per").value, valor }));
+  await q(db.from("notas").insert({ aluno_id: $("n-aluno").value, disciplina: disc, periodo: $("n-per").value, tipo: $("n-tipo").value, valor }));
   $("n-valor").value = ""; aviso("Nota guardada.");
 }
 
@@ -358,10 +423,13 @@ async function guardarNota(){
 async function matricular(){
   const nome = $("m-nome").value.trim(), turma_id = $("m-turma").value;
   if (!nome || !turma_id) return aviso("Escreve o nome e escolhe a turma.", true);
-  await q(db.from("alunos").insert({ nome, turma_id, data_nascimento: $("m-nasc").value || null,
-    encarregado: $("m-enc").value.trim() || null, telefone: $("m-tel").value.trim() || null }));
+  const [novo] = await q(db.from("alunos").insert({ nome, turma_id, data_nascimento: $("m-nasc").value || null,
+    encarregado: $("m-enc").value.trim() || null, telefone: $("m-tel").value.trim() || null }).select("id"));
   ["m-nome","m-nasc","m-enc","m-tel"].forEach(i => $(i).value = "");
-  aviso("Aluno matriculado: " + nome);
+  const lista = ordenar(await q(db.from("alunos").select("id,nome").eq("turma_id", turma_id)));
+  const turma = TURMAS.find(t => t.id === turma_id)?.nome || "";
+  aviso(`Aluno matriculado: ${nome}. Número ${lista.findIndex(a => a.id === novo.id) + 1} da turma ${turma}.`);
+  if ($("lt-turma").value === turma_id) listaTurma();
 }
 async function gerarCobrancas(){
   const mes = $("p-mes").value, valor = Number($("p-valor").value);
@@ -390,12 +458,13 @@ $("p-lista").onclick = async e => {
 async function painel(){
   const mes = hoje().slice(0, 7), desde = new Date(Date.now() - 30 * 864e5).toLocaleDateString("sv-SE");
   const cnt = async (t, f) => { const { count } = await f(db.from(t).select("id", { count: "exact", head: true })); return count || 0; };
-  const [na, fh, dn, pg, fl, nt] = await Promise.all([
+  const [na, fh, dn, pg, fl, nt, lv] = await Promise.all([
     cnt("alunos", x => x), cnt("faltas", x => x.eq("data", hoje()).eq("presente", false)),
     cnt("denuncias", x => x.is("castigo_id", null).eq("falsa", false)),
     q(db.from("pagamentos").select("pago,valor").eq("mes", mes)),
     q(db.from("faltas").select("alunos(turmas(nome))").eq("presente", false).gte("data", desde)),
-    q(db.from("notas").select("valor"))]);
+    q(db.from("notas").select("valor")),
+    q(db.from("livro_ponto").select("disciplina,hora,turmas(nome),perfis(nome)").eq("data", hoje()))]);
   const pagos = pg.filter(p => p.pago).length, pct = pg.length ? Math.round(pagos * 100 / pg.length) : 0;
   const recebido = pg.filter(p => p.pago).reduce((s, p) => s + Number(p.valor), 0);
   const falta = pg.filter(p => !p.pago).reduce((s, p) => s + Number(p.valor), 0);
@@ -414,7 +483,9 @@ async function painel(){
     <div class="card"><h2>Propinas deste mês</h2>
       ${pg.length ? `<div class="duplo">${donut(pct)}<div><b>${kz(recebido)}</b><br><small>recebido</small><br><b style="color:var(--mal)">${kz(falta)}</b><br><small>por receber</small></div></div>` : vazio("Ainda sem cobranças geradas este mês.")}
     </div>
-    <div class="card"><h2>Faltas por turma (30 dias)</h2>${barras || vazio("Sem faltas registadas.")}</div>`;
+    <div class="card"><h2>Faltas por turma (30 dias)</h2>${barras || vazio("Sem faltas registadas.")}</div>
+    <div class="card"><h2>Aulas no livro de ponto hoje (${lv.length})</h2>
+      ${lv.length ? lv.map(x => `<div class="linha"><span><b>${esc(x.perfis?.nome)}</b><br><small>${esc(x.turmas?.nome)} · ${esc(x.disciplina)}${x.hora ? " · " + esc(x.hora) : ""}</small></span></div>`).join("") : vazio("Nenhuma aula registada hoje.")}</div>`;
 }
 async function verDenuncias(){
   const [profs, den] = await Promise.all([
@@ -456,6 +527,19 @@ async function addProf(){
   const nome = $("pf-nome").value.trim(); if (!nome) return aviso("Escreve o nome.", true);
   await q(db.from("professores").insert({ nome }));
   $("pf-nome").value = ""; aviso("Professor adicionado."); verEquipa();
+}
+
+// ---------- Livro de ponto ----------
+async function registarAula(){
+  const f = { turma_id: $("lv-turma").value, disciplina: $("lv-disc").value.trim(), hora: $("lv-hora").value.trim() || null, sumario: $("lv-sumario").value.trim() };
+  if (!f.turma_id || !f.disciplina || !f.sumario) return aviso("Escolhe a turma e escreve a disciplina e o sumário.", true);
+  await q(db.from("livro_ponto").insert(f));
+  $("lv-sumario").value = ""; aviso("Aula registada no livro de ponto."); verLivro();
+}
+async function verLivro(){
+  const d = await q(db.from("livro_ponto").select("data,hora,disciplina,sumario,turmas(nome)").order("criado_em", { ascending: false }).limit(20));
+  $("lv-lista").innerHTML = d.length ? d.map(x => `<div class="linha"><span><b>${esc(x.turmas?.nome)}</b> · ${esc(x.disciplina)}<br>
+    <small>${esc(x.data)}${x.hora ? " · " + esc(x.hora) : ""}</small><br>${esc(x.sumario)}</span></div>`).join("") : vazio("Ainda sem aulas registadas.");
 }
 
 // ---------- Provas: aluno ----------
@@ -503,11 +587,11 @@ async function abrirCorrecao(id){
   const prova = PROVAS[id];
   const [perguntas, alunos] = await Promise.all([
     q(db.from("prova_perguntas").select("id,pergunta,pontos").eq("prova_id", id).order("ordem")),
-    q(db.from("alunos").select("id,nome,turmas!inner(classe,nome)").eq("turmas.classe", prova.classe).order("nome"))]);
+    q(db.from("alunos").select("id,nome,turmas!inner(classe,nome)").eq("turmas.classe", prova.classe))]);
   CORR = { prova, perguntas, res: {} };
   $("pr-corr").innerHTML = `<div class="card"><h2>Corrigir: ${esc(prova.titulo)}</h2>
     <label for="cr-aluno">Aluno</label>
-    <select id="cr-aluno">${alunos.map(a => `<option value="${a.id}">${esc(a.nome)} (${esc(a.turmas.nome)})</option>`).join("")}</select>
+    <select id="cr-aluno">${ordenar(alunos).map(a => `<option value="${a.id}">${esc(a.nome)} (${esc(a.turmas.nome)})</option>`).join("")}</select>
     ${perguntas.map((p, i) => `<label>${i + 1}. ${esc(p.pergunta)} <small>(${p.pontos} pontos)</small></label>
       <textarea data-resp="${p.id}" placeholder="Escreve ou cola a resposta do aluno"></textarea><div id="rs-${p.id}"></div>`).join("")}
     <button class="acao" id="btn-ia">Corrigir com IA</button>
@@ -559,7 +643,7 @@ async function verMensagens(alvo){
   $(alvo).innerHTML = d.length ? d.map(m => `<div class="card"><div class="linha"><b>${esc(m.titulo)}</b>
     <span class="tag ${m.tipo === "sancao" ? "r" : ""}">${m.tipo === "sancao" ? "Sanção" : m.classe ? m.classe + "ª classe" : "Toda a escola"}</span></div>
     <p style="white-space:pre-wrap;margin:6px 0">${esc(m.texto)}</p><small>${esc(m.criado_em.slice(0, 10))}</small></div>`).join("")
-    : `<div class="card">${vazio("Sem mensagens.")}</div>`;
+    : `<div class="card">${vazio("Sem avisos.")}</div>`;
 }
 function turmasDaClasse(){
   const c = Number($("sn-classe").value);
@@ -590,6 +674,10 @@ $("btn-gerar").onclick = gerarCobrancas;
 $("btn-denunciar").onclick = denunciar;
 $("btn-prof").onclick = addProf;
 $("btn-addperg").onclick = addPergunta;
+$("btn-livro").onclick = registarAula;
+$("btn-imp-lista").onclick = imprimirLista;
+$("btn-imp-boletim").onclick = imprimirBoletim;
+$("lt-turma").onchange = listaTurma;
 $("btn-prova").onclick = criarProva;
 $("btn-aviso").onclick = publicarAviso;
 $("btn-sancao").onclick = publicarSancao;
