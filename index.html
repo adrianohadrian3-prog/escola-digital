@@ -86,6 +86,7 @@ nav button.on{color:var(--cor);border-top-color:var(--ambar);font-weight:800}
   <label for="email">Email</label><input id="email" type="email" autocomplete="username">
   <label for="senha">Senha</label><input id="senha" type="password" autocomplete="current-password">
   <button class="acao" id="btn-entrar">Entrar</button>
+  <button class="sec" id="btn-google" style="width:100%;margin-top:12px">Entrar com Google</button>
   <button class="sec" id="btn-registo" style="width:100%;margin-top:12px">Sou uma escola nova: criar conta</button>
   <div id="login-aviso" style="margin-top:14px"></div>
 </section>
@@ -813,6 +814,10 @@ $("btn-sancao").onclick = publicarSancao;
 $("sn-classe").onchange = turmasDaClasse;
 $("pr-lista").onclick = e => { if (e.target.dataset.corrigir) abrirCorrecao(e.target.dataset.corrigir); };
 $("btn-registo").onclick = registarEscola;
+$("btn-google").onclick = async () => {
+  const { error } = await db.auth.signInWithOAuth({ provider: "google", options: { redirectTo: location.origin + location.pathname } });
+  if (error) aviso("Não foi possível entrar com Google: " + error.message, true, "login-aviso");
+};
 $("btn-setup").onclick = criarEscola;
 $("btn-conta").onclick = criarConta;
 $("ct-papel").onchange = mostrarAlunoConta;
