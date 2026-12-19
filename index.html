@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2a3bb5">
+<title>Escola Digital</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap">
+<style>
+:root{
+  --topo:#2a3bb5; --btn:#2a3bb5; --ambar:#ffb400;
+  --bg:#f2f4fb; --card:#fff; --tinta:#161a2e; --suave:#6b7192; --linha:#e3e6f2;
+  --ok:#16a06a; --mal:#d6403a; --cor:#2a3bb5;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0f1220; --card:#181c33; --tinta:#eef0fb; --suave:#9aa1c7; --linha:#2a2f52; --cor:#8b99ff; }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tinta);font:400 16px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;padding-bottom:84px}
+.topo{background:var(--topo);color:#fff;padding:calc(18px + env(safe-area-inset-top)) 20px 56px;display:flex;justify-content:space-between;align-items:flex-start}
+.topo h1{margin:0;font-size:1.35rem;font-weight:800}
+.topo small{opacity:.8}
+.topo button{background:#ffffff22;border:0;color:#fff;padding:8px 14px;border-radius:20px;font:inherit;font-weight:600}
+.wrap{max-width:640px;margin:-36px auto 0;padding:0 16px}
+.card{background:var(--card);border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:0 2px 14px #1a244d14}
+h2{font-size:1.05rem;font-weight:800;margin:0 0 6px}
+label{display:block;margin:12px 0 4px;font-weight:600;font-size:.9rem;color:var(--suave)}
+input,select,textarea{width:100%;padding:12px;border:1.5px solid var(--linha);border-radius:12px;font:inherit;background:var(--card);color:var(--tinta)}
+textarea{min-height:110px}
+.pq{border-top:1px solid var(--linha);margin-top:10px} .pq textarea{min-height:70px}
+.acao{width:100%;margin-top:16px;padding:14px;border:0;border-radius:12px;background:var(--btn);color:#fff;font:inherit;font-weight:800}
+.acao:disabled{opacity:.4}
+.sec{padding:8px 12px;border:1.5px solid var(--linha);border-radius:10px;background:transparent;color:var(--tinta);font:inherit;font-size:.85rem;font-weight:600}
+:focus-visible{outline:3px solid var(--ambar);outline-offset:2px}
+.linha{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--linha)}
+.linha:last-child{border-bottom:0}
+.pres,.pag{min-width:100px;padding:9px;border:0;border-radius:10px;font:inherit;font-weight:800;color:#fff;background:var(--ok)}
+.pres.f,.pag{background:var(--mal)} .pag.p{background:var(--ok)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.stat{background:var(--card);border-radius:18px;padding:14px;box-shadow:0 2px 14px #1a244d14}
+.stat b{display:block;font-size:1.7rem;font-weight:800;line-height:1.2}
+.stat span{color:var(--suave);font-size:.85rem}
+.donut{width:120px;height:120px;color:var(--tinta)}
+.duplo{display:flex;align-items:center;gap:16px}
+.barra{height:10px;background:var(--linha);border-radius:6px;overflow:hidden;flex:1}
+.barra i{display:block;height:100%;background:var(--cor);border-radius:6px}
+.hb{display:grid;grid-template-columns:90px 1fr 28px;gap:10px;align-items:center;padding:6px 0;font-size:.9rem}
+.tag{padding:3px 10px;border-radius:20px;background:var(--linha);font-size:.8rem;font-weight:800}
+.tag.r{background:var(--mal);color:#fff}
+.aviso{padding:12px 14px;border-radius:12px;margin:0 0 14px;background:var(--card);border-left:5px solid var(--ok);box-shadow:0 2px 14px #1a244d14}
+.aviso.erro{border-left-color:var(--mal)}
+.vazio{color:var(--suave);padding:10px 0}
+small{color:var(--suave)}
+details{margin:10px 0}
+summary{font-weight:600;color:var(--cor)}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--linha);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+nav button{flex:1;border:0;background:none;color:var(--suave);font:inherit;font-weight:600;font-size:.85rem;padding:12px 4px;border-top:3px solid transparent}
+nav button.on{color:var(--cor);border-top-color:var(--ambar);font-weight:800}
+#login{max-width:420px;margin:0 auto;padding:60px 20px}
+#login h1{font-size:1.8rem;font-weight:800;margin:0}
+#login p{color:var(--suave);margin:4px 0 20px}
+</style>
+</head>
+<body>
+
+<section id="login">
+  <h1>Escola Digital</h1>
+  <p>Entra com a conta que a escola te deu.</p>
+  <label for="email">Email</label><input id="email" type="email" autocomplete="username">
+  <label for="senha">Senha</label><input id="senha" type="password" autocomplete="current-password">
+  <button class="acao" id="btn-entrar">Entrar</button>
+  <div id="login-aviso" style="margin-top:14px"></div>
+</section>
+
+<div id="app" hidden>
+  <div class="topo">
+    <div><h1 id="ola"></h1><small id="papel"></small></div>
+    <button id="btn-sair">Sair</button>
+  </div>
+  <div class="wrap">
+    <div id="aviso"></div>
+
+    <!-- ALUNO -->
+    <section class="vista" id="v-resumo" hidden>
+      <div id="al-stats"></div>
+      <div class="card"><h2>Propinas</h2><div id="al-pag"></div></div>
+      <div class="card"><h2>Notas</h2><div id="al-notas"></div></div>
+      <div class="card"><h2>Faltas</h2><div id="al-faltas"></div></div>
+    </section>
+    <section class="vista" id="v-denunciar" hidden>
+      <div class="card">
+        <h2>Denúncia anónima</h2>
+        <small>Ninguém vê o teu nome. Só o diretor lê a denúncia. Cada aluno pode denunciar um professor uma vez.</small>
+        <label for="dn-prof">Professor</label><select id="dn-prof"></select>
+        <label for="dn-texto">O que aconteceu?</label><textarea id="dn-texto"></textarea>
+        <label style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="dn-grave" style="width:22px;height:22px">
+          Caso grave (abuso, violência ou assédio)</label>
+        <button class="acao" id="btn-denunciar">Enviar denúncia</button>
+      </div>
+    </section>
+
+    <!-- PROFESSOR -->
+    <section class="vista" id="v-chamada" hidden>
+      <div class="card">
+        <h2>Chamada de hoje</h2>
+        <label for="ch-turma">Turma</label><select id="ch-turma" class="sel-turma"></select>
+        <div id="ch-lista"></div>
+        <button class="acao" id="btn-chamada" hidden>Guardar chamada</button>
+      </div>
+    </section>
+    <section class="vista" id="v-lancar" hidden>
+      <div class="card">
+        <h2>Lançar nota</h2>
+        <label for="n-turma">Turma</label><select id="n-turma" class="sel-turma"></select>
+        <label for="n-aluno">Aluno</label><select id="n-aluno"></select>
+        <label for="n-disc">Disciplina</label><input id="n-disc">
+        <label for="n-per">Período</label>
+        <select id="n-per"><option>1º trimestre</option><option>2º trimestre</option><option>3º trimestre</option></select>
+        <label for="n-valor">Nota (0 a 20)</label><input id="n-valor" type="number" min="0" max="20" step="0.5">
+        <button class="acao" id="btn-nota">Guardar nota</button>
+      </div>
+    </section>
+
+    <!-- TESOURARIA -->
+    <section class="vista" id="v-matricula" hidden>
+      <div class="card">
+        <h2>Matricular aluno</h2>
+        <label for="m-nome">Nome do aluno</label><input id="m-nome">
+        <label for="m-nasc">Data de nascimento</label><input id="m-nasc" type="date">
+        <label for="m-turma">Turma</label><select id="m-turma" class="sel-turma"></select>
+        <label for="m-enc">Encarregado de educação</label><input id="m-enc">
+        <label for="m-tel">Telefone do encarregado</label><input id="m-tel" type="tel">
+        <button class="acao" id="btn-matricular">Matricular</button>
+      </div>
+      <div class="card">
+        <h2>Criar turma</h2>
+        <label for="t-classe">Classe</label><select id="t-classe" class="sel-classe"></select>
+        <label for="t-nome">Número ou letra da turma</label><input id="t-nome" placeholder="Exemplo: A ou 1">
+        <button class="acao" id="btn-turma">Criar turma</button>
+      </div>
+    </section>
+    <section class="vista" id="v-pagamentos" hidden>
+      <div class="card">
+        <h2>Pagamentos do mês</h2>
+        <label for="p-mes">Mês</label><input id="p-mes" type="month">
+        <div id="p-resumo"></div><div id="p-lista"></div>
+      </div>
+      <div class="card">
+        <h2>Gerar cobranças do mês</h2>
+        <label for="p-valor">Valor da propina (Kz)</label><input id="p-valor" type="number" min="0">
+        <button class="acao" id="btn-gerar">Gerar para todos os alunos</button>
+      </div>
+    </section>
+
+    <!-- DIRETOR -->
+    <section class="vista" id="v-painel" hidden><div id="pn"></div></section>
+    <section class="vista" id="v-denuncias" hidden>
+      <div class="card"><h2>Denúncias anónimas</h2>
+        <small>Só tu vês isto. O castigo só abre com mais de 10 denúncias válidas, ou num caso grave.</small></div>
+      <div id="d-lista"></div>
+    </section>
+    <section class="vista" id="v-equipa" hidden>
+      <div class="card">
+        <h2>Adicionar professor</h2>
+        <label for="pf-nome">Nome do professor</label><input id="pf-nome">
+        <button class="acao" id="btn-prof">Adicionar</button>
+      </div>
+      <div class="card"><h2>Professores</h2><div id="pf-lista"></div></div>
+    </section>
+
+    <!-- ALUNO: provas e mensagens (só leitura) -->
+    <section class="vista" id="v-provasaluno" hidden><div id="al-provas"></div></section>
+    <section class="vista" id="v-mensagens" hidden><div id="ms-lista"></div></section>
+
+    <!-- PROFESSOR: provas de trimestre -->
+    <section class="vista" id="v-provas" hidden>
+      <div class="card">
+        <h2>Nova prova de trimestre</h2>
+        <label for="pr-titulo">Título</label><input id="pr-titulo" placeholder="Exemplo: Prova do 1º trimestre">
+        <label for="pr-disc">Disciplina</label><input id="pr-disc">
+        <label for="pr-classe">Classe</label><select id="pr-classe" class="sel-classe"></select>
+        <label for="pr-per">Período</label>
+        <select id="pr-per"><option>1º trimestre</option><option>2º trimestre</option><option>3º trimestre</option></select>
+        <label for="pr-data">Data da prova</label><input id="pr-data" type="date">
+        <label for="pr-materia">Matéria (os alunos da classe vão ver)</label><textarea id="pr-materia"></textarea>
+        <h2 style="margin-top:20px">Perguntas e respostas certas</h2>
+        <small>Só tu vês as respostas certas. A IA usa-as para corrigir.</small>
+        <div id="pr-perguntas"></div>
+        <button class="sec" id="btn-addperg" style="margin-top:12px">+ Pergunta</button>
+        <button class="acao" id="btn-prova">Publicar prova</button>
+      </div>
+      <div class="card"><h2>As minhas provas</h2><div id="pr-lista"></div></div>
+      <div id="pr-corr"></div>
+    </section>
+
+    <!-- DIRETOR: avisos por classe e sanções por turma -->
+    <section class="vista" id="v-comunicar" hidden>
+      <div class="card">
+        <h2>Novo aviso</h2>
+        <label for="av-classe">Para quem</label><select id="av-classe"></select>
+        <label for="av-titulo">Título</label><input id="av-titulo">
+        <label for="av-texto">Mensagem</label><textarea id="av-texto"></textarea>
+        <button class="acao" id="btn-aviso">Publicar aviso</button>
+      </div>
+      <div class="card">
+        <h2>Sanção a uma turma</h2>
+        <small>Todos veem a mensagem, mas ela diz que é só para esta turma.</small>
+        <label for="sn-classe">Classe</label><select id="sn-classe" class="sel-classe"></select>
+        <label for="sn-turma">Turma</label><select id="sn-turma"></select>
+        <label for="sn-texto">Qual é a sanção?</label><textarea id="sn-texto"></textarea>
+        <button class="acao" id="btn-sancao">Publicar sanção</button>
+      </div>
+      <h2 style="margin:20px 4px 10px">Já publicado</h2>
+      <div id="cm-lista"></div>
+    </section>
+  </div>
+  <nav id="nav"></nav>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script>
+const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const hoje = () => new Date().toLocaleDateString("sv-SE");
+const kz = n => Number(n || 0).toLocaleString("pt-PT") + " Kz";
+const vazio = t => `<div class="vazio">${t}</div>`;
+const ROTULO = { aluno:"Aluno", professor:"Professor", tesouraria:"Tesouraria", diretor:"Direção" };
+const MENUS = {
+  aluno: [["resumo","Resumo"],["provasaluno","Provas"],["mensagens","Mensagens"],["denunciar","Denunciar"]],
+  professor: [["chamada","Chamada"],["provas","Provas"],["lancar","Notas"]],
+  tesouraria: [["matricula","Matrícula"],["pagamentos","Pagamentos"]],
+  diretor: [["painel","Painel"],["comunicar","Mensagens"],["denuncias","Denúncias"],["equipa","Professores"]]
+};
+let eu = null;
+
+function aviso(t, erro, alvo = "aviso"){
+  $(alvo).innerHTML = t ? `<div class="aviso ${erro ? "erro" : ""}">${esc(t)}</div>` : "";
+}
+async function q(p){ const r = await p; if (r.error){ aviso(r.error.message, true); throw r.error; } return r.data; }
+const donut = (pct, cor = "var(--ok)") =>
+  `<svg viewBox="0 0 36 36" class="donut"><circle cx="18" cy="18" r="15.9" fill="none" stroke="var(--linha)" stroke-width="4"/>
+   <circle cx="18" cy="18" r="15.9" fill="none" stroke="${cor}" stroke-width="4" stroke-linecap="round" stroke-dasharray="${pct} ${100 - pct}" stroke-dashoffset="25"/>
+   <text x="18" y="20.6" text-anchor="middle" font-size="7.5" font-weight="800" fill="currentColor">${pct}%</text></svg>`;
+
+// ---------- Entrar / sair ----------
+async function entrar(){
+  const { error } = await db.auth.signInWithPassword({ email: $("email").value.trim(), password: $("senha").value });
+  if (error) return aviso("Email ou senha errados. Tenta outra vez.", true, "login-aviso");
+  abrir();
+}
+async function abrir(){
+  const { data: { user } } = await db.auth.getUser();
+  const { data } = await db.from("perfis").select("nome,papel,aluno_id").eq("id", user.id).maybeSingle();
+  if (!data){
+    await db.auth.signOut();
+    return aviso("Esta conta ainda não tem perfil. Fala com o diretor.", true, "login-aviso");
+  }
+  eu = data;
+  $("login").hidden = true; $("app").hidden = false;
+  $("ola").textContent = "Olá, " + eu.nome; $("papel").textContent = ROTULO[eu.papel];
+  $("p-mes").value = hoje().slice(0, 7);
+  $("nav").innerHTML = MENUS[eu.papel].map(([v, t]) => `<button data-v="${v}">${t}</button>`).join("");
+  await carregarTurmas();
+  ir(MENUS[eu.papel][0][0]);
+}
+const LOAD = { resumo:resumoAluno, denunciar:listarProfs, chamada:carregarChamada, pagamentos:carregarPagamentos,
+               painel, denuncias:verDenuncias, equipa:verEquipa,
+               provasaluno:provasAluno, mensagens:() => verMensagens("ms-lista"),
+               provas:listarProvas, comunicar:() => { turmasDaClasse(); verMensagens("cm-lista"); } };
+function ir(v){
+  document.querySelectorAll(".vista").forEach(s => s.hidden = s.id !== "v-" + v);
+  document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
+  aviso(""); (LOAD[v] || (() => {}))();
+}
+$("nav").onclick = e => { if (e.target.dataset.v) ir(e.target.dataset.v); };
+
+// ---------- Turmas ----------
+async function carregarTurmas(){
+  if (eu.papel === "aluno") return;
+  const data = await q(db.from("turmas").select("id,nome,classe").order("nome")); TURMAS = data;
+  const op = data.length ? data.map(t => `<option value="${t.id}">${esc(t.nome)}</option>`).join("") : `<option value="">Sem turmas</option>`;
+  document.querySelectorAll(".sel-turma").forEach(s => s.innerHTML = op);
+}
+async function criarTurma(){
+  const numero = $("t-nome").value.trim(), classe = Number($("t-classe").value);
+  if (!numero) return aviso("Escreve o número ou a letra da turma.", true);
+  const nome = `${classe}ª ${numero}`;
+  await q(db.from("turmas").insert({ nome, classe, numero }));
+  $("t-nome").value = ""; aviso("Turma criada: " + nome); carregarTurmas();
+}
+
+// ---------- Aluno ----------
+async function resumoAluno(){
+  const id = eu.aluno_id;
+  if (!id) return $("al-stats").innerHTML = `<div class="card">${vazio("A tua conta ainda não está ligada a um aluno.")}</div>`;
+  const [f, p, n] = await Promise.all([
+    q(db.from("faltas").select("data").eq("aluno_id", id).eq("presente", false).order("data", { ascending: false })),
+    q(db.from("pagamentos").select("mes,valor,pago").eq("aluno_id", id).order("mes", { ascending: false })),
+    q(db.from("notas").select("disciplina,periodo,valor").eq("aluno_id", id).order("periodo"))]);
+  const media = n.length ? (n.reduce((s, x) => s + Number(x.valor), 0) / n.length).toFixed(1) : "–";
+  const divida = p.filter(x => !x.pago).reduce((s, x) => s + Number(x.valor), 0);
+  $("al-stats").innerHTML = `<div class="stats">
+    <div class="stat"><b>${media}</b><span>Média das notas</span></div>
+    <div class="stat"><b>${f.length}</b><span>Faltas</span></div>
+    <div class="stat" style="grid-column:1/3"><b style="color:${divida ? "var(--mal)" : "var(--ok)"}">${divida ? kz(divida) : "Tudo pago"}</b><span>Propinas em dívida</span></div></div>`;
+  $("al-pag").innerHTML = p.length ? p.map(x => `<div class="linha"><span>${esc(x.mes)}<br><small>${kz(x.valor)}</small></span><span class="tag ${x.pago ? "" : "r"}">${x.pago ? "Pago" : "Por pagar"}</span></div>`).join("") : vazio("Sem propinas registadas.");
+  $("al-notas").innerHTML = n.length ? n.map(x => `<div class="linha"><span>${esc(x.disciplina)}<br><small>${esc(x.periodo)}</small></span><b>${x.valor}</b></div>`).join("") : vazio("Ainda sem notas.");
+  $("al-faltas").innerHTML = f.length ? f.map(x => `<div class="linha"><span>${esc(x.data)}</span><span class="tag r">Faltou</span></div>`).join("") : vazio("Sem faltas. Muito bem!");
+}
+async function listarProfs(){
+  const d = await q(db.from("professores").select("id,nome").eq("ativo", true).order("nome"));
+  $("dn-prof").innerHTML = d.map(p => `<option value="${p.id}">${esc(p.nome)}</option>`).join("");
+}
+async function denunciar(){
+  const { error } = await db.rpc("enviar_denuncia", { p_professor: $("dn-prof").value, p_texto: $("dn-texto").value, p_grave: $("dn-grave").checked });
+  if (error) return aviso(error.message, true);
+  $("dn-texto").value = ""; $("dn-grave").checked = false;
+  aviso("Denúncia enviada de forma anónima. Obrigado.");
+}
+
+// ---------- Professor: chamada e notas ----------
+let alunosCh = [], estado = {};
+async function carregarChamada(){
+  const turma = $("ch-turma").value; $("btn-chamada").hidden = true;
+  if (!turma) return $("ch-lista").innerHTML = "";
+  alunosCh = await q(db.from("alunos").select("id,nome").eq("turma_id", turma).order("nome")); estado = {};
+  if (!alunosCh.length) return $("ch-lista").innerHTML = vazio("Esta turma ainda não tem alunos.");
+  const fs = await q(db.from("faltas").select("aluno_id,presente").eq("data", hoje()).in("aluno_id", alunosCh.map(a => a.id)));
+  alunosCh.forEach(a => estado[a.id] = true); fs.forEach(f => estado[f.aluno_id] = f.presente);
+  desenharChamada(); $("btn-chamada").hidden = false;
+}
+function desenharChamada(){
+  $("ch-lista").innerHTML = alunosCh.map(a => `<div class="linha"><span>${esc(a.nome)}</span>
+    <button class="pres ${estado[a.id] ? "" : "f"}" data-id="${a.id}">${estado[a.id] ? "Presente" : "Faltou"}</button></div>`).join("");
+}
+$("ch-lista").onclick = e => { const id = e.target.dataset.id; if (id){ estado[id] = !estado[id]; desenharChamada(); } };
+async function guardarChamada(){
+  const linhas = alunosCh.map(a => ({ aluno_id: a.id, data: hoje(), presente: estado[a.id] }));
+  await q(db.from("faltas").upsert(linhas, { onConflict: "aluno_id,data" }));
+  aviso(`Chamada guardada. Faltas hoje: ${linhas.filter(l => !l.presente).length}.`);
+}
+async function alunosDaTurmaNota(){
+  const t = $("n-turma").value; if (!t) return;
+  const d = await q(db.from("alunos").select("id,nome").eq("turma_id", t).order("nome"));
+  $("n-aluno").innerHTML = d.map(a => `<option value="${a.id}">${esc(a.nome)}</option>`).join("");
+}
+async function guardarNota(){
+  const valor = Number($("n-valor").value), disc = $("n-disc").value.trim();
+  if (!$("n-aluno").value || !disc || $("n-valor").value === "") return aviso("Escolhe o aluno, a disciplina e a nota.", true);
+  await q(db.from("notas").insert({ aluno_id: $("n-aluno").value, disciplina: disc, periodo: $("n-per").value, valor }));
+  $("n-valor").value = ""; aviso("Nota guardada.");
+}
+
+// ---------- Tesouraria ----------
+async function matricular(){
+  const nome = $("m-nome").value.trim(), turma_id = $("m-turma").value;
+  if (!nome || !turma_id) return aviso("Escreve o nome e escolhe a turma.", true);
+  await q(db.from("alunos").insert({ nome, turma_id, data_nascimento: $("m-nasc").value || null,
+    encarregado: $("m-enc").value.trim() || null, telefone: $("m-tel").value.trim() || null }));
+  ["m-nome","m-nasc","m-enc","m-tel"].forEach(i => $(i).value = "");
+  aviso("Aluno matriculado: " + nome);
+}
+async function gerarCobrancas(){
+  const mes = $("p-mes").value, valor = Number($("p-valor").value);
+  if (!mes || !valor) return aviso("Escolhe o mês e escreve o valor.", true);
+  const alunos = await q(db.from("alunos").select("id"));
+  await q(db.from("pagamentos").upsert(alunos.map(a => ({ aluno_id: a.id, mes, valor, pago: false })), { onConflict: "aluno_id,mes", ignoreDuplicates: true }));
+  aviso("Cobranças geradas."); carregarPagamentos();
+}
+async function carregarPagamentos(){
+  const mes = $("p-mes").value; if (!mes) return;
+  const d = await q(db.from("pagamentos").select("id,pago,valor,alunos(nome)").eq("mes", mes));
+  if (!d.length){ $("p-resumo").innerHTML = ""; return $("p-lista").innerHTML = vazio("Sem cobranças neste mês. Gera-as no cartão abaixo."); }
+  d.sort((a, b) => a.alunos.nome.localeCompare(b.alunos.nome));
+  const pagos = d.filter(p => p.pago).length, pct = Math.round(pagos * 100 / d.length);
+  $("p-resumo").innerHTML = `<div class="duplo" style="margin:12px 0">${donut(pct)}<div><b style="font-size:1.2rem">${pagos} de ${d.length}</b><br><small>alunos já pagaram</small></div></div>`;
+  $("p-lista").innerHTML = d.map(p => `<div class="linha"><span>${esc(p.alunos.nome)}<br><small>${kz(p.valor)}</small></span>
+    <button class="pag ${p.pago ? "p" : ""}" data-id="${p.id}" data-pago="${p.pago}">${p.pago ? "Pago" : "Falta pagar"}</button></div>`).join("");
+}
+$("p-lista").onclick = async e => {
+  const id = e.target.dataset.id; if (!id) return;
+  await q(db.from("pagamentos").update({ pago: e.target.dataset.pago !== "true" }).eq("id", id));
+  carregarPagamentos();
+};
+
+// ---------- Diretor ----------
+async function painel(){
+  const mes = hoje().slice(0, 7), desde = new Date(Date.now() - 30 * 864e5).toLocaleDateString("sv-SE");
+  const cnt = async (t, f) => { const { count } = await f(db.from(t).select("id", { count: "exact", head: true })); return count || 0; };
+  const [na, fh, dn, pg, fl, nt] = await Promise.all([
+    cnt("alunos", x => x), cnt("faltas", x => x.eq("data", hoje()).eq("presente", false)),
+    cnt("denuncias", x => x.is("castigo_id", null).eq("falsa", false)),
+    q(db.from("pagamentos").select("pago,valor").eq("mes", mes)),
+    q(db.from("faltas").select("alunos(turmas(nome))").eq("presente", false).gte("data", desde)),
+    q(db.from("notas").select("valor"))]);
+  const pagos = pg.filter(p => p.pago).length, pct = pg.length ? Math.round(pagos * 100 / pg.length) : 0;
+  const recebido = pg.filter(p => p.pago).reduce((s, p) => s + Number(p.valor), 0);
+  const falta = pg.filter(p => !p.pago).reduce((s, p) => s + Number(p.valor), 0);
+  const media = nt.length ? (nt.reduce((s, x) => s + Number(x.valor), 0) / nt.length).toFixed(1) : "–";
+  const por = {}; fl.forEach(f => { const n = f.alunos?.turmas?.nome || "Sem turma"; por[n] = (por[n] || 0) + 1; });
+  const max = Math.max(1, ...Object.values(por));
+  const barras = Object.entries(por).sort((a, b) => b[1] - a[1]).map(([n, v]) =>
+    `<div class="hb"><span>${esc(n)}</span><div class="barra"><i style="width:${v * 100 / max}%;background:var(--mal)"></i></div><b>${v}</b></div>`).join("");
+  $("pn").innerHTML = `
+    <div class="stats">
+      <div class="stat"><b>${na}</b><span>Alunos matriculados</span></div>
+      <div class="stat"><b>${fh}</b><span>Faltas hoje</span></div>
+      <div class="stat"><b>${media}</b><span>Média geral das notas</span></div>
+      <div class="stat"><b style="color:${dn ? "var(--mal)" : "inherit"}">${dn}</b><span>Denúncias abertas</span></div>
+    </div>
+    <div class="card"><h2>Propinas deste mês</h2>
+      ${pg.length ? `<div class="duplo">${donut(pct)}<div><b>${kz(recebido)}</b><br><small>recebido</small><br><b style="color:var(--mal)">${kz(falta)}</b><br><small>por receber</small></div></div>` : vazio("Ainda sem cobranças geradas este mês.")}
+    </div>
+    <div class="card"><h2>Faltas por turma (30 dias)</h2>${barras || vazio("Sem faltas registadas.")}</div>`;
+}
+async function verDenuncias(){
+  const [profs, den] = await Promise.all([
+    q(db.from("professores").select("id,nome").order("nome")),
+    q(db.from("denuncias").select("id,professor_id,texto,grave,criada_em").is("castigo_id", null).eq("falsa", false).order("criada_em", { ascending: false }))]);
+  const por = {}; den.forEach(d => (por[d.professor_id] ??= []).push(d));
+  const lista = profs.filter(p => por[p.id]).sort((a, b) => por[b.id].length - por[a.id].length);
+  $("d-lista").innerHTML = lista.length ? lista.map(p => {
+    const L = por[p.id], n = L.length, grave = L.some(d => d.grave), pode = n > 10 || grave;
+    return `<div class="card"><div class="linha"><b>${esc(p.nome)}</b>
+      <span class="tag ${pode ? "r" : ""}">${n} denúncia${n > 1 ? "s" : ""}${grave ? " · grave" : ""}</span></div>
+      <div class="barra"><i style="width:${Math.min(100, n * 100 / 11)}%;background:${pode ? "var(--mal)" : "var(--cor)"}"></i></div>
+      <small>${pode ? "Já podes aplicar castigo." : `Faltam ${11 - n} denúncias para poderes aplicar castigo.`}</small>
+      <details><summary>Ler as denúncias</summary>
+        ${L.map(d => `<div class="linha"><span>${d.grave ? "<b>Grave:</b> " : ""}${esc(d.texto)}<br><small>${esc(d.criada_em)}</small></span>
+          <button class="sec" data-falsa="${d.id}">Marcar falsa</button></div>`).join("")}
+      </details>
+      <label for="tp-${p.id}">Decisão</label>
+      <select id="tp-${p.id}"><option>Aviso</option><option>Suspensão</option><option>Outro</option></select>
+      <label for="mt-${p.id}">Motivo da decisão</label><input id="mt-${p.id}">
+      <button class="acao" data-castigo="${p.id}" ${pode ? "" : "disabled"}>Aplicar castigo</button></div>`;
+  }).join("") : `<div class="card">${vazio("Sem denúncias abertas.")}</div>`;
+}
+$("d-lista").onclick = async e => {
+  if (e.target.dataset.falsa){
+    await q(db.from("denuncias").update({ falsa: true }).eq("id", e.target.dataset.falsa));
+    aviso("Denúncia marcada como falsa e deixou de contar."); verDenuncias();
+  }
+  const pid = e.target.dataset.castigo; if (!pid) return;
+  const { error } = await db.rpc("aplicar_castigo", { p_professor: pid, p_tipo: $("tp-" + pid).value, p_motivo: $("mt-" + pid).value });
+  if (error) return aviso(error.message, true);
+  aviso("Castigo registado."); verDenuncias();
+};
+async function verEquipa(){
+  const d = await q(db.from("professores").select("id,nome").eq("ativo", true).order("nome"));
+  $("pf-lista").innerHTML = d.length ? d.map(p => `<div class="linha"><span>${esc(p.nome)}</span></div>`).join("") : vazio("Ainda sem professores.");
+}
+async function addProf(){
+  const nome = $("pf-nome").value.trim(); if (!nome) return aviso("Escreve o nome.", true);
+  await q(db.from("professores").insert({ nome }));
+  $("pf-nome").value = ""; aviso("Professor adicionado."); verEquipa();
+}
+
+// ---------- Provas: aluno ----------
+let TURMAS = [], CORR = null, PROVAS = {};
+async function provasAluno(){
+  const d = await q(db.from("provas").select("titulo,disciplina,periodo,data_prova,materia").gte("data_prova", hoje()).order("data_prova"));
+  $("al-provas").innerHTML = d.length ? d.map(p => `<div class="card"><div class="linha"><b>${esc(p.titulo)}</b><span class="tag">${esc(p.data_prova)}</span></div>
+    <small>${esc(p.disciplina)} · ${esc(p.periodo)}</small><p style="white-space:pre-wrap">${esc(p.materia)}</p></div>`).join("")
+    : `<div class="card">${vazio("Sem provas marcadas. Quando o professor marcar, aparece aqui.")}</div>`;
+}
+
+// ---------- Provas: professor ----------
+function addPergunta(){
+  const d = document.createElement("div"); d.className = "pq";
+  d.innerHTML = `<label>Pergunta</label><textarea class="pq-p"></textarea>
+    <label>Resposta certa</label><textarea class="pq-r"></textarea>
+    <label>Pontos</label><input class="pq-n" type="number" min="0.5" step="0.5" value="2">`;
+  $("pr-perguntas").appendChild(d);
+}
+async function criarProva(){
+  const blocos = [...document.querySelectorAll(".pq")].map((b, i) => ({
+    ordem: i, pergunta: b.querySelector(".pq-p").value.trim(),
+    resposta_certa: b.querySelector(".pq-r").value.trim(), pontos: Number(b.querySelector(".pq-n").value) }))
+    .filter(x => x.pergunta && x.resposta_certa && x.pontos > 0);
+  const f = { titulo: $("pr-titulo").value.trim(), disciplina: $("pr-disc").value.trim(), classe: Number($("pr-classe").value),
+    periodo: $("pr-per").value, data_prova: $("pr-data").value, materia: $("pr-materia").value.trim() };
+  if (!f.titulo || !f.disciplina || !f.data_prova || !blocos.length)
+    return aviso("Preenche o título, a disciplina, a data e pelo menos uma pergunta com a resposta certa.", true);
+  const [p] = await q(db.from("provas").insert(f).select("id"));
+  await q(db.from("prova_perguntas").insert(blocos.map(b => ({ ...b, prova_id: p.id }))));
+  ["pr-titulo","pr-disc","pr-data","pr-materia"].forEach(i => $(i).value = "");
+  $("pr-perguntas").innerHTML = ""; addPergunta();
+  aviso(`Prova publicada. Os alunos da ${f.classe}ª classe já veem a matéria.`); listarProvas();
+}
+async function listarProvas(){
+  const desde = new Date(Date.now() - 30 * 864e5).toLocaleDateString("sv-SE");
+  const d = await q(db.from("provas").select("id,titulo,disciplina,classe,periodo,data_prova").gte("data_prova", desde).order("data_prova", { ascending: false }));
+  PROVAS = {}; d.forEach(p => PROVAS[p.id] = p);
+  $("pr-lista").innerHTML = d.length ? d.map(p => `<div class="linha"><span><b>${esc(p.titulo)}</b><br>
+    <small>${p.classe}ª classe · ${esc(p.disciplina)} · ${esc(p.data_prova)}</small></span>
+    <button class="sec" data-corrigir="${p.id}">Corrigir</button></div>`).join("") : vazio("Ainda sem provas.");
+  if (!document.querySelector(".pq")) addPergunta();
+}
+async function abrirCorrecao(id){
+  const prova = PROVAS[id];
+  const [perguntas, alunos] = await Promise.all([
+    q(db.from("prova_perguntas").select("id,pergunta,pontos").eq("prova_id", id).order("ordem")),
+    q(db.from("alunos").select("id,nome,turmas!inner(classe,nome)").eq("turmas.classe", prova.classe).order("nome"))]);
+  CORR = { prova, perguntas, res: {} };
+  $("pr-corr").innerHTML = `<div class="card"><h2>Corrigir: ${esc(prova.titulo)}</h2>
+    <label for="cr-aluno">Aluno</label>
+    <select id="cr-aluno">${alunos.map(a => `<option value="${a.id}">${esc(a.nome)} (${esc(a.turmas.nome)})</option>`).join("")}</select>
+    ${perguntas.map((p, i) => `<label>${i + 1}. ${esc(p.pergunta)} <small>(${p.pontos} pontos)</small></label>
+      <textarea data-resp="${p.id}" placeholder="Escreve ou cola a resposta do aluno"></textarea><div id="rs-${p.id}"></div>`).join("")}
+    <button class="acao" id="btn-ia">Corrigir com IA</button>
+    <button class="acao" id="btn-confirmar" hidden>Confirmar e lançar nota</button></div>`;
+  $("btn-ia").onclick = corrigirIA; $("btn-confirmar").onclick = confirmarNota;
+  $("cr-aluno").onchange = () => {
+    document.querySelectorAll("[data-resp]").forEach(t => t.value = "");
+    perguntas.forEach(p => $("rs-" + p.id).innerHTML = "");
+    $("btn-confirmar").hidden = true; CORR.res = {};
+  };
+  $("pr-corr").scrollIntoView({ behavior: "smooth" });
+}
+async function corrigirIA(){
+  const respostas = CORR.perguntas.map(p => ({ pergunta_id: p.id, texto: document.querySelector(`[data-resp="${p.id}"]`).value.trim() }));
+  const btn = $("btn-ia"); btn.disabled = true; btn.textContent = "A corrigir...";
+  const { data, error } = await db.functions.invoke("corrigir", { body: { prova_id: CORR.prova.id, respostas } });
+  btn.disabled = false; btn.textContent = "Corrigir com IA";
+  if (error || data?.erro) return aviso(data?.erro || "A correção com IA falhou. Tenta outra vez.", true);
+  CORR.res = {};
+  data.resultados.forEach(r => {
+    CORR.res[r.pergunta_id] = r;
+    const p = CORR.perguntas.find(x => x.id === r.pergunta_id);
+    $("rs-" + r.pergunta_id).innerHTML = `<div class="linha"><small>${esc(r.comentario)}</small>
+      <input type="number" data-nf="${p.id}" min="0" max="${p.pontos}" step="0.5" value="${r.nota}" style="width:84px"></div>`;
+  });
+  $("btn-confirmar").hidden = false;
+  aviso("A IA sugeriu as notas. Confirma ou muda cada uma antes de lançar.");
+}
+async function confirmarNota(){
+  const aluno = $("cr-aluno").value;
+  const linhas = CORR.perguntas.map(p => {
+    const r = CORR.res[p.id] || {};
+    const nf = Math.min(Number(p.pontos), Math.max(0, Number(document.querySelector(`[data-nf="${p.id}"]`)?.value) || 0));
+    return { prova_id: CORR.prova.id, aluno_id: aluno, pergunta_id: p.id,
+      texto: document.querySelector(`[data-resp="${p.id}"]`).value.trim(),
+      nota_ia: r.nota ?? null, comentario_ia: r.comentario ?? null, nota_final: nf };
+  });
+  await q(db.from("respostas").upsert(linhas, { onConflict: "prova_id,aluno_id,pergunta_id" }));
+  const total = linhas.reduce((s, l) => s + l.nota_final, 0), max = CORR.perguntas.reduce((s, p) => s + Number(p.pontos), 0);
+  const valor = Math.round(total / max * 20 * 2) / 2;   // nota de 0 a 20
+  await q(db.from("notas").upsert({ aluno_id: aluno, prova_id: CORR.prova.id, disciplina: CORR.prova.disciplina,
+    periodo: CORR.prova.periodo, valor }, { onConflict: "aluno_id,prova_id" }));
+  aviso(`Nota lançada: ${valor} valores (de 20).`);
+}
+
+// ---------- Mensagens por classe e sanções por turma ----------
+async function verMensagens(alvo){
+  const d = await q(db.from("comunicados").select("tipo,classe,titulo,texto,criado_em").order("criado_em", { ascending: false }).limit(50));
+  $(alvo).innerHTML = d.length ? d.map(m => `<div class="card"><div class="linha"><b>${esc(m.titulo)}</b>
+    <span class="tag ${m.tipo === "sancao" ? "r" : ""}">${m.tipo === "sancao" ? "Sanção" : m.classe ? m.classe + "ª classe" : "Toda a escola"}</span></div>
+    <p style="white-space:pre-wrap;margin:6px 0">${esc(m.texto)}</p><small>${esc(m.criado_em.slice(0, 10))}</small></div>`).join("")
+    : `<div class="card">${vazio("Sem mensagens.")}</div>`;
+}
+function turmasDaClasse(){
+  const c = Number($("sn-classe").value);
+  const lista = TURMAS.filter(t => t.classe === c);
+  $("sn-turma").innerHTML = lista.length ? lista.map(t => `<option value="${t.id}">${esc(t.nome)}</option>`).join("") : `<option value="">Sem turmas nesta classe</option>`;
+}
+async function publicarAviso(){
+  const titulo = $("av-titulo").value.trim(), texto = $("av-texto").value.trim(), c = $("av-classe").value;
+  if (!titulo || !texto) return aviso("Escreve o título e a mensagem.", true);
+  await q(db.from("comunicados").insert({ tipo: "aviso", classe: c ? Number(c) : null, titulo, texto }));
+  $("av-titulo").value = ""; $("av-texto").value = ""; aviso("Aviso publicado."); verMensagens("cm-lista");
+}
+async function publicarSancao(){
+  const t = TURMAS.find(x => x.id === $("sn-turma").value), texto = $("sn-texto").value.trim();
+  if (!t || !texto) return aviso("Escolhe a turma e escreve a sanção.", true);
+  await q(db.from("comunicados").insert({ tipo: "sancao", classe: t.classe, turma_id: t.id, titulo: `Sanção à turma ${t.nome}`, texto }));
+  $("sn-texto").value = ""; aviso("Sanção publicada para a turma " + t.nome + "."); verMensagens("cm-lista");
+}
+
+// ---------- Ligações ----------
+$("btn-entrar").onclick = entrar;
+$("btn-sair").onclick = async () => { await db.auth.signOut(); location.reload(); };
+$("btn-turma").onclick = criarTurma;
+$("btn-matricular").onclick = matricular;
+$("btn-chamada").onclick = guardarChamada;
+$("btn-nota").onclick = guardarNota;
+$("btn-gerar").onclick = gerarCobrancas;
+$("btn-denunciar").onclick = denunciar;
+$("btn-prof").onclick = addProf;
+$("btn-addperg").onclick = addPergunta;
+$("btn-prova").onclick = criarProva;
+$("btn-aviso").onclick = publicarAviso;
+$("btn-sancao").onclick = publicarSancao;
+$("sn-classe").onchange = turmasDaClasse;
+$("pr-lista").onclick = e => { if (e.target.dataset.corrigir) abrirCorrecao(e.target.dataset.corrigir); };
+const CLASSES = [10, 11, 12, 13].map(c => `<option value="${c}">${c}ª classe</option>`).join("");
+document.querySelectorAll(".sel-classe").forEach(s => s.innerHTML = CLASSES);
+$("av-classe").innerHTML = `<option value="">Toda a escola</option>` + CLASSES;
+$("ch-turma").onchange = carregarChamada;
+$("n-turma").onchange = alunosDaTurmaNota;
+$("p-mes").onchange = carregarPagamentos;
+$("nav").addEventListener("click", e => { if (e.target.dataset.v === "lancar") alunosDaTurmaNota(); });
+
+db.auth.getSession().then(({ data }) => { if (data.session) abrir(); });
+</script>
+</body>
+</html>

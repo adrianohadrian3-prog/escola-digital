@@ -1,1 +1,100 @@
-# escola-digital
+# Escola Digital (versão 2)
+
+Sistema de gestão para escola, feito para acabar com a papelada.
+
+## Quem usa e o que vê
+
+| Perfil | O que faz |
+|---|---|
+| **Aluno** | Vê as suas notas, faltas e propinas. Faz denúncias anónimas. |
+| **Professor** | Faz a chamada, publica provas de trimestre (matéria para os alunos), corrige com IA e lança notas. |
+| **Tesouraria** | Matricula alunos, cria turmas, gera cobranças e marca pagamentos. |
+| **Diretor** | Painel com gráficos, avisos por classe, sanções por turma, denúncias anónimas, castigos e professores. |
+
+## Denúncias anónimas
+
+- O texto da denúncia **não tem ligação ao aluno**.
+- Cada aluno só pode denunciar cada professor **uma vez**, por isso as denúncias contadas são de alunos diferentes.
+- Só o diretor lê as denúncias. Ele pode marcar uma como **falsa** (deixa de contar).
+- O castigo só pode ser aplicado com **mais de 10 denúncias válidas**, ou se existir um **caso grave**. A regra é verificada no servidor, não só no botão.
+
+## Como pôr a funcionar
+
+### 1. Base de dados (Supabase)
+
+1. Cria um projeto em **supabase.com**.
+2. **SQL Editor** > **New query**, cola todo o `supabase/schema.sql` e clica **Run**.
+3. Faz o mesmo com o `supabase/schema_parte2.sql` (provas, mensagens e sanções). Corre sempre o `schema.sql` primeiro.
+
+### 2. Ligar o site
+
+1. **Project Settings** > **API**: copia o **Project URL** e a chave **anon public**.
+2. Cola-os no ficheiro `config.js`.
+
+### 3. Criar as contas
+
+1. **Authentication** > **Sign In / Providers** > **Email**: desliga os registos novos (sign ups).
+2. **Authentication** > **Users** > **Add user**: cria uma conta (email e senha) para cada pessoa.
+3. No **SQL Editor**, diz ao sistema quem é cada conta. Troca o email e o nome.
+
+**O primeiro diretor (faz isto primeiro):**
+
+```sql
+insert into perfis (id, nome, papel)
+select id, 'Nome do Diretor', 'diretor' from auth.users where email = 'diretor@escola.com';
+```
+
+**Tesouraria ou professor** (troca `tesouraria` por `professor` quando for o caso):
+
+```sql
+insert into perfis (id, nome, papel)
+select id, 'Nome da Pessoa', 'tesouraria' from auth.users where email = 'tesouraria@escola.com';
+```
+
+**Aluno** (primeiro o aluno tem de estar matriculado na app; troca o nome do aluno e o email):
+
+```sql
+insert into perfis (id, nome, papel, aluno_id)
+select u.id, a.nome, 'aluno', a.id
+from auth.users u, alunos a
+where u.email = 'aluno@escola.com' and a.nome = 'Maria Silva';
+```
+
+### 4. Publicar no GitHub
+
+1. Cria um repositório e envia todos os ficheiros.
+2. **Settings** > **Pages** > **Deploy from a branch** > `main` > `/ (root)` > **Save**.
+3. Abre o endereço que o GitHub mostrar. No telemóvel, usa **Adicionar ao ecrã inicial**.
+
+### 5. Primeiro uso (como diretor)
+
+1. Entra e vai a **Professores** para adicionar os professores.
+2. Entra como tesouraria, cria as turmas e matricula os alunos.
+
+## Provas e correção com IA
+
+- O professor cria a prova de trimestre: matéria, perguntas e respostas certas. Os alunos da classe só veem a **matéria**, até ao dia da prova. Depois ela desaparece da vista deles.
+- Para corrigir, o professor escolhe o aluno, escreve (ou cola) as respostas e toca em **Corrigir com IA**. A IA sugere as notas e o professor **confirma ou muda** antes de lançar.
+- As chaves da IA ficam guardadas no Supabase, nunca no site. Usamos **Gemini** e **Groq**, 3 chaves de cada. Se uma falhar ou a quota acabar, a função tenta a seguinte. Passos (uma só vez):
+  1. No Supabase, abre **Edge Functions** > **Deploy a new function** > **Via Editor**. Dá o nome `corrigir` e cola o conteúdo de `supabase/functions/corrigir/index.ts`. Faz **Deploy**.
+  2. Em **Edge Functions** > **Secrets**, cria estes segredos (um por chave): `GEMINI_KEY_1`, `GEMINI_KEY_2`, `GEMINI_KEY_3`, `GROQ_KEY_1`, `GROQ_KEY_2`, `GROQ_KEY_3`.
+  3. Opcional: `GEMINI_MODEL` e `GROQ_MODEL`, para trocar de modelo sem mexer no código. Se não criares, usa `gemini-3.8-flash` e `openai/gpt-oss-120b`.
+- Podes começar só com uma chave de cada. As que faltarem são ignoradas.
+
+## Mensagens e sanções
+
+- As mensagens são separadas por **classe** (10ª, 11ª, 12ª, 13ª) ou para toda a escola. Os alunos só leem, não há conversa.
+- Sanção a uma turma: o diretor escolhe a classe e a turma e escreve a sanção. Aparece como mensagem para todos, mas com o nome da turma no título.
+
+## Estrutura
+
+```
+escola-digital/
+├── index.html        ← o site
+├── config.js         ← os dados do teu Supabase
+├── README.md
+└── supabase/
+    ├── schema.sql
+    ├── schema_parte2.sql
+    └── functions/corrigir/index.ts
+```
