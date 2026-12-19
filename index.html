@@ -814,6 +814,8 @@ $("btn-sancao").onclick = publicarSancao;
 $("sn-classe").onchange = turmasDaClasse;
 $("pr-lista").onclick = e => { if (e.target.dataset.corrigir) abrirCorrecao(e.target.dataset.corrigir); };
 $("btn-registo").onclick = registarEscola;
+// Dentro da app instalada o Google bloqueia o login por Google; usa email e senha.
+if (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) $("btn-google").hidden = true;
 $("btn-google").onclick = async () => {
   const { error } = await db.auth.signInWithOAuth({ provider: "google", options: { redirectTo: location.origin + location.pathname } });
   if (error) aviso("Não foi possível entrar com Google: " + error.message, true, "login-aviso");
