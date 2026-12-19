@@ -31,34 +31,12 @@ Sistema de gestão para escola, feito para acabar com a papelada.
 1. **Project Settings** > **API**: copia o **Project URL** e a chave **anon public**.
 2. Cola-os no ficheiro `config.js`.
 
-### 3. Criar as contas
+### 3. Criar a escola e as contas
 
-1. **Authentication** > **Sign In / Providers** > **Email**: desliga os registos novos (sign ups).
-2. **Authentication** > **Users** > **Add user**: cria uma conta (email e senha) para cada pessoa.
-3. No **SQL Editor**, diz ao sistema quem é cada conta. Troca o email e o nome.
-
-**O primeiro diretor (faz isto primeiro):**
-
-```sql
-insert into perfis (id, nome, papel)
-select id, 'Nome do Diretor', 'diretor' from auth.users where email = 'diretor@escola.com';
-```
-
-**Tesouraria ou professor** (troca `tesouraria` por `professor` quando for o caso):
-
-```sql
-insert into perfis (id, nome, papel)
-select id, 'Nome da Pessoa', 'tesouraria' from auth.users where email = 'tesouraria@escola.com';
-```
-
-**Aluno** (primeiro o aluno tem de estar matriculado na app; troca o nome do aluno e o email):
-
-```sql
-insert into perfis (id, nome, papel, aluno_id)
-select u.id, a.nome, 'aluno', a.id
-from auth.users u, alunos a
-where u.email = 'aluno@escola.com' and a.nome = 'Maria Silva';
-```
+1. Abre o site, escreve um email e uma senha e toca em **Sou uma escola nova: criar conta**.
+2. Se o Supabase pedir confirmação por email, confirma no teu email e volta a entrar.
+3. Preenche o nome da escola e escolhe o **nível**: Primária (1ª a 6ª), Secundária (7ª a 9ª) ou Ensino médio (10ª a 13ª). Tu ficas como **diretor**.
+4. No separador **Controlo**, o diretor cria as contas dos professores, da tesouraria e dos alunos. Mais ninguém cria contas.
 
 ### 4. Publicar no GitHub
 
@@ -68,8 +46,9 @@ where u.email = 'aluno@escola.com' and a.nome = 'Maria Silva';
 
 ### 5. Primeiro uso (como diretor)
 
-1. Entra e vai a **Professores** para adicionar os professores.
-2. Entra como tesouraria, cria as turmas e matricula os alunos.
+1. **Controlo**: adiciona os professores e cria as contas de acesso.
+2. **Matrícula**: cria as turmas (classe, letra e sala) e matricula os alunos.
+3. **Horário**: monta o horário semanal de cada turma.
 
 ## Provas e correção com IA
 
@@ -92,16 +71,34 @@ where u.email = 'aluno@escola.com' and a.nome = 'Maria Silva';
 - O **livro de ponto**: o professor regista cada aula (turma, disciplina, hora e sumário). A data e o nome ficam automáticos. O diretor vê no painel as aulas registadas hoje.
 - **Avaliação contínua**: o professor lança a nota escolhendo o tipo "Avaliação contínua" ou "Prova".
 
+## Instalar no telemóvel (Android e iPhone)
+
+A app funciona no navegador e instala-se no ecrã inicial, sem loja de aplicações.
+
+- **Android (Chrome):** abre o endereço do site, toca nos três pontos e em **Instalar app** (ou **Adicionar ao ecrã inicial**).
+- **iPhone (Safari):** abre o endereço no **Safari**, toca no botão de **Partilhar** e em **Adicionar ao ecrã principal**.
+
+## Várias escolas
+
+Cada escola tem os seus próprios dados, separados das outras. Uma escola nunca vê os alunos, notas ou denúncias de outra.
+
 ## Estrutura
 
 ```
 escola-digital/
 ├── index.html        ← o site
 ├── config.js         ← os dados do teu Supabase
+├── manifest.json     ← faz o site instalar-se como app
+├── sw.js             ← abre a app mesmo com internet fraca
+├── icon-180.png, icon-192.png, icon-512.png  ← ícone da app
 ├── README.md
 └── supabase/
     ├── schema.sql
     ├── schema_parte2.sql
     ├── schema_parte3.sql
-    └── functions/corrigir/index.ts
+    ├── schema_parte4.sql
+    ├── schema_parte5.sql
+    └── functions/
+        ├── corrigir/index.ts
+        └── criar-conta/index.ts
 ```

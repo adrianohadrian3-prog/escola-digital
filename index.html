@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#2a3bb5">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Escola Digital">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Escola Digital</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap">
@@ -64,8 +70,8 @@ textarea{min-height:110px}
 small{color:var(--suave)}
 details{margin:10px 0}
 summary{font-weight:600;color:var(--cor)}
-nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--linha);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
-nav button{flex:1;border:0;background:none;color:var(--suave);font:inherit;font-weight:600;font-size:.85rem;padding:12px 4px;border-top:3px solid transparent}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;overflow-x:auto;background:var(--card);border-top:1px solid var(--linha);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+nav button{flex:1 0 auto;white-space:nowrap;border:0;background:none;color:var(--suave);font:inherit;font-weight:600;font-size:.85rem;padding:12px 12px;border-top:3px solid transparent}
 nav button.on{color:var(--cor);border-top-color:var(--ambar);font-weight:800}
 #login{max-width:420px;margin:0 auto;padding:60px 20px}
 #login h1{font-size:1.8rem;font-weight:800;margin:0}
@@ -80,7 +86,21 @@ nav button.on{color:var(--cor);border-top-color:var(--ambar);font-weight:800}
   <label for="email">Email</label><input id="email" type="email" autocomplete="username">
   <label for="senha">Senha</label><input id="senha" type="password" autocomplete="current-password">
   <button class="acao" id="btn-entrar">Entrar</button>
+  <button class="sec" id="btn-registo" style="width:100%;margin-top:12px">Sou uma escola nova: criar conta</button>
   <div id="login-aviso" style="margin-top:14px"></div>
+</section>
+
+<section id="setup" class="wrap" hidden style="margin-top:0;padding-top:48px">
+  <div class="card">
+    <h2>Configurar a tua escola</h2>
+    <small>Vais ser o diretor. Depois crias as contas dos professores, da tesouraria e dos alunos no painel de controlo.</small>
+    <label for="se-nome">Nome da escola</label><input id="se-nome">
+    <label for="se-nivel">Nível da escola</label>
+    <select id="se-nivel"><option value="primaria">Primária (1ª a 6ª classe)</option><option value="secundaria">Secundária (7ª a 9ª classe)</option><option value="medio">Ensino médio (10ª a 13ª classe)</option></select>
+    <label for="se-dir">O teu nome (diretor)</label><input id="se-dir">
+    <button class="acao" id="btn-setup">Criar escola</button>
+    <div id="setup-aviso" style="margin-top:14px"></div>
+  </div>
 </section>
 
 <div id="app" hidden>
@@ -181,12 +201,43 @@ nav button.on{color:var(--cor);border-top-color:var(--ambar);font-weight:800}
       <div id="d-lista"></div>
     </section>
     <section class="vista" id="v-equipa" hidden>
+      <div class="card"><h2>Dados da escola</h2><div id="esc-dados"></div></div>
       <div class="card">
         <h2>Adicionar professor</h2>
         <label for="pf-nome">Nome do professor</label><input id="pf-nome">
         <button class="acao" id="btn-prof">Adicionar</button>
       </div>
       <div class="card"><h2>Professores</h2><div id="pf-lista"></div></div>
+      <div class="card">
+        <h2>Criar conta de acesso</h2>
+        <small>Cria o login de um professor, da tesouraria ou de um aluno. Diz a senha à pessoa em privado.</small>
+        <label for="ct-papel">Tipo de conta</label>
+        <select id="ct-papel"><option value="professor">Professor</option><option value="tesouraria">Tesouraria</option><option value="aluno">Aluno</option></select>
+        <div id="ct-aluno-box" hidden>
+          <label for="ct-turma">Turma do aluno</label><select id="ct-turma" class="sel-turma"></select>
+          <label for="ct-aluno">Aluno</label><select id="ct-aluno"></select>
+        </div>
+        <label for="ct-nome">Nome da pessoa</label><input id="ct-nome">
+        <label for="ct-email">Email</label><input id="ct-email" type="email">
+        <label for="ct-senha">Senha (mínimo 6 caracteres)</label><input id="ct-senha" type="text" autocomplete="off">
+        <button class="acao" id="btn-conta">Criar conta</button>
+      </div>
+    </section>
+
+    <!-- HORÁRIO SEMANAL -->
+    <section class="vista" id="v-horario" hidden>
+      <div class="card" id="hr-turma-box"><label for="hr-turma" style="margin-top:0">Turma</label><select id="hr-turma" class="sel-turma"></select></div>
+      <div class="card" id="hr-form" hidden>
+        <h2>Adicionar aula ao horário</h2>
+        <label for="hr-dia">Dia</label><select id="hr-dia"></select>
+        <label for="hr-ini">Início</label><input id="hr-ini" type="time">
+        <label for="hr-fim">Fim</label><input id="hr-fim" type="time">
+        <label for="hr-disc">Disciplina</label><input id="hr-disc">
+        <label for="hr-prof">Professor</label><select id="hr-prof"></select>
+        <label for="hr-sala">Sala (opcional)</label><input id="hr-sala">
+        <button class="acao" id="btn-horario">Adicionar ao horário</button>
+      </div>
+      <div id="hr-lista"></div>
     </section>
 
     <!-- ALUNO: provas e mensagens (só leitura) -->
@@ -263,12 +314,14 @@ const kz = n => Number(n || 0).toLocaleString("pt-PT") + " Kz";
 const vazio = t => `<div class="vazio">${t}</div>`;
 const ROTULO = { aluno:"Aluno", professor:"Professor", tesouraria:"Tesouraria", diretor:"Direção" };
 const MENUS = {
-  aluno: [["resumo","Resumo"],["provasaluno","Provas"],["mensagens","Avisos"],["denunciar","Denunciar"]],
-  professor: [["chamada","Chamada"],["livro","Livro"],["provas","Provas"],["lancar","Notas"]],
-  tesouraria: [["matricula","Matrícula"],["pagamentos","Pagamentos"]],
-  diretor: [["painel","Painel"],["comunicar","Avisos"],["denuncias","Denúncias"],["equipa","Professores"]]
+  aluno: [["resumo","Resumo"],["horario","Horário"],["provasaluno","Provas"],["mensagens","Avisos"],["denunciar","Denunciar"]],
+  professor: [["chamada","Chamada"],["livro","Livro"],["horario","Horário"],["provas","Provas"],["lancar","Notas"]],
+  tesouraria: [["matricula","Matrícula"],["pagamentos","Pagamentos"],["horario","Horário"]],
+  diretor: [["painel","Painel"],["comunicar","Avisos"],["matricula","Matrícula"],["pagamentos","Pagamentos"],["denuncias","Denúncias"],["equipa","Controlo"],["horario","Horário"]]
 };
-let eu = null;
+let eu = null, ESCOLA = { nome: "", nivel: "medio" };
+const NIVEIS = { primaria: [1, 6], secundaria: [7, 9], medio: [10, 13] };
+const NIVEL_TXT = { primaria: "Primária (1ª a 6ª classe)", secundaria: "Secundária (7ª a 9ª classe)", medio: "Ensino médio (10ª a 13ª classe)" };
 
 function aviso(t, erro, alvo = "aviso"){
   $(alvo).innerHTML = t ? `<div class="aviso ${erro ? "erro" : ""}">${esc(t)}</div>` : "";
@@ -288,22 +341,23 @@ async function entrar(){
 async function abrir(){
   const { data: { user } } = await db.auth.getUser();
   const { data } = await db.from("perfis").select("nome,papel,aluno_id").eq("id", user.id).maybeSingle();
-  if (!data){
-    await db.auth.signOut();
-    return aviso("Esta conta ainda não tem perfil. Fala com o diretor.", true, "login-aviso");
-  }
+  if (!data){ $("login").hidden = true; $("setup").hidden = false; return; }
   eu = data;
+  const { data: esc } = await db.from("escolas").select("nome,nivel").maybeSingle();
+  ESCOLA = esc || ESCOLA;
+  $("setup").hidden = true;
   $("login").hidden = true; $("app").hidden = false;
-  $("ola").textContent = "Olá, " + eu.nome; $("papel").textContent = ROTULO[eu.papel];
+  $("ola").textContent = "Olá, " + eu.nome; $("papel").textContent = ROTULO[eu.papel] + (ESCOLA.nome ? " · " + ESCOLA.nome : "");
+  preencherClasses();
   $("p-mes").value = hoje().slice(0, 7);
   $("nav").innerHTML = MENUS[eu.papel].map(([v, t]) => `<button data-v="${v}">${t}</button>`).join("");
   await carregarTurmas();
   ir(MENUS[eu.papel][0][0]);
 }
 const LOAD = { resumo:resumoAluno, denunciar:listarProfs, chamada:carregarChamada, pagamentos:carregarPagamentos,
-               painel, denuncias:verDenuncias, equipa:verEquipa,
+               painel, denuncias:verDenuncias, equipa:() => { verEquipa(); dadosEscola(); mostrarAlunoConta(); },
                provasaluno:provasAluno, mensagens:() => verMensagens("ms-lista"),
-               provas:listarProvas, livro:verLivro, matricula:listaTurma, comunicar:() => { turmasDaClasse(); verMensagens("cm-lista"); } };
+               provas:listarProvas, horario:verHorario, livro:verLivro, matricula:listaTurma, comunicar:() => { turmasDaClasse(); verMensagens("cm-lista"); } };
 function ir(v){
   document.querySelectorAll(".vista").forEach(s => s.hidden = s.id !== "v-" + v);
   document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
@@ -529,6 +583,81 @@ async function addProf(){
   $("pf-nome").value = ""; aviso("Professor adicionado."); verEquipa();
 }
 
+// ---------- Criar escola, classes por nível, contas ----------
+function preencherClasses(){
+  const [a, b] = NIVEIS[ESCOLA.nivel] || NIVEIS.medio;
+  let op = ""; for (let c = a; c <= b; c++) op += `<option value="${c}">${c}ª classe</option>`;
+  document.querySelectorAll(".sel-classe").forEach(x => x.innerHTML = op);
+  $("av-classe").innerHTML = `<option value="">Toda a escola</option>` + op;
+}
+function dadosEscola(){
+  $("esc-dados").innerHTML = `<div class="linha"><span>Nome</span><b>${esc(ESCOLA.nome)}</b></div>
+    <div class="linha"><span>Nível</span><b>${esc(NIVEL_TXT[ESCOLA.nivel] || "")}</b></div>`;
+}
+async function registarEscola(){
+  const email = $("email").value.trim(), senha = $("senha").value;
+  if (!email || senha.length < 6) return aviso("Escreve o email e uma senha com pelo menos 6 caracteres.", true, "login-aviso");
+  const { data, error } = await db.auth.signUp({ email, password: senha });
+  if (error) return aviso("Não foi possível criar a conta: " + error.message, true, "login-aviso");
+  if (data.session) return abrir();
+  aviso("Conta criada. Abre o email que te enviámos, confirma, e depois entra aqui.", false, "login-aviso");
+}
+async function criarEscola(){
+  const { error } = await db.rpc("criar_escola", { p_nome: $("se-nome").value, p_nivel: $("se-nivel").value, p_nome_diretor: $("se-dir").value });
+  if (error) return aviso(error.message, true, "setup-aviso");
+  abrir();
+}
+async function alunosDaTurmaConta(){
+  const t = $("ct-turma").value; if (!t) return $("ct-aluno").innerHTML = "";
+  const d = ordenar(await q(db.from("alunos").select("id,nome").eq("turma_id", t)));
+  $("ct-aluno").innerHTML = d.map((a, i) => `<option value="${a.id}">${i + 1}. ${esc(a.nome)}</option>`).join("");
+}
+function mostrarAlunoConta(){
+  const a = $("ct-papel").value === "aluno"; $("ct-aluno-box").hidden = !a; if (a) alunosDaTurmaConta();
+}
+async function criarConta(){
+  const papel = $("ct-papel").value;
+  const body = { nome: $("ct-nome").value.trim(), email: $("ct-email").value.trim(), senha: $("ct-senha").value, papel, aluno_id: papel === "aluno" ? $("ct-aluno").value : null };
+  if (!body.nome || !body.email || body.senha.length < 6) return aviso("Escreve o nome, o email e uma senha com pelo menos 6 caracteres.", true);
+  if (papel === "aluno" && !body.aluno_id) return aviso("Escolhe o aluno.", true);
+  const { data, error } = await db.functions.invoke("criar-conta", { body });
+  if (error || data?.erro) return aviso(data?.erro || "Não foi possível criar a conta.", true);
+  ["ct-nome","ct-email","ct-senha"].forEach(i => $(i).value = "");
+  aviso(`Conta criada para ${body.nome}. Já pode entrar com o email e a senha.`);
+}
+
+// ---------- Horário semanal ----------
+const DIAS = ["", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
+async function verHorario(){
+  const dir = eu.papel === "diretor"; $("hr-form").hidden = !dir;
+  let turma;
+  if (eu.papel === "aluno"){
+    $("hr-turma-box").hidden = true;
+    const a = await q(db.from("alunos").select("turma_id").eq("id", eu.aluno_id)); turma = a[0]?.turma_id;
+  } else { $("hr-turma-box").hidden = false; turma = $("hr-turma").value; }
+  if (dir){
+    const ps = await q(db.from("professores").select("id,nome").eq("ativo", true).order("nome"));
+    $("hr-prof").innerHTML = `<option value="">Sem professor</option>` + ps.map(p => `<option value="${p.id}">${esc(p.nome)}</option>`).join("");
+  }
+  if (!turma) return $("hr-lista").innerHTML = `<div class="card">${vazio("Sem turma para mostrar.")}</div>`;
+  const d = await q(db.from("horarios").select("id,dia,inicio,fim,disciplina,sala,professores(nome)").eq("turma_id", turma).order("inicio"));
+  const hojeDia = new Date().getDay();
+  $("hr-lista").innerHTML = [1, 2, 3, 4, 5, 6].map(n => {
+    const L = d.filter(x => x.dia === n); if (!L.length && n === 6) return "";
+    return `<div class="card"><div class="linha"><b>${DIAS[n]}</b>${n === hojeDia ? '<span class="tag">Hoje</span>' : ""}</div>
+      ${L.length ? L.map(x => `<div class="linha"><span><b>${esc(x.inicio)}–${esc(x.fim)}</b> ${esc(x.disciplina)}<br>
+        <small>${esc(x.professores?.nome || "")}${x.sala ? " · " + esc(x.sala) : ""}</small></span>
+        ${dir ? `<button class="sec" data-rm="${x.id}">Remover</button>` : ""}</div>`).join("") : vazio("Sem aulas.")}</div>`;
+  }).join("");
+}
+async function addHorario(){
+  const f = { turma_id: $("hr-turma").value, dia: Number($("hr-dia").value), inicio: $("hr-ini").value, fim: $("hr-fim").value,
+    disciplina: $("hr-disc").value.trim(), professor_id: $("hr-prof").value || null, sala: $("hr-sala").value.trim() || null };
+  if (!f.turma_id || !f.inicio || !f.fim || !f.disciplina) return aviso("Escolhe a turma e preenche o início, o fim e a disciplina.", true);
+  await q(db.from("horarios").insert(f));
+  $("hr-disc").value = ""; $("hr-sala").value = ""; aviso("Aula adicionada ao horário."); verHorario();
+}
+
 // ---------- Livro de ponto ----------
 async function registarAula(){
   const f = { turma_id: $("lv-turma").value, disciplina: $("lv-disc").value.trim(), hora: $("lv-hora").value.trim() || null, sumario: $("lv-sumario").value.trim() };
@@ -683,9 +812,19 @@ $("btn-aviso").onclick = publicarAviso;
 $("btn-sancao").onclick = publicarSancao;
 $("sn-classe").onchange = turmasDaClasse;
 $("pr-lista").onclick = e => { if (e.target.dataset.corrigir) abrirCorrecao(e.target.dataset.corrigir); };
-const CLASSES = [10, 11, 12, 13].map(c => `<option value="${c}">${c}ª classe</option>`).join("");
-document.querySelectorAll(".sel-classe").forEach(s => s.innerHTML = CLASSES);
-$("av-classe").innerHTML = `<option value="">Toda a escola</option>` + CLASSES;
+$("btn-registo").onclick = registarEscola;
+$("btn-setup").onclick = criarEscola;
+$("btn-conta").onclick = criarConta;
+$("ct-papel").onchange = mostrarAlunoConta;
+$("ct-turma").onchange = alunosDaTurmaConta;
+$("btn-horario").onclick = addHorario;
+$("hr-turma").onchange = verHorario;
+$("hr-dia").innerHTML = DIAS.slice(1).map((d, i) => `<option value="${i + 1}">${d}</option>`).join("");
+$("hr-lista").onclick = async e => {
+  if (!e.target.dataset.rm) return;
+  await q(db.from("horarios").delete().eq("id", e.target.dataset.rm)); verHorario();
+};
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 $("ch-turma").onchange = carregarChamada;
 $("n-turma").onchange = alunosDaTurmaNota;
 $("p-mes").onchange = carregarPagamentos;
